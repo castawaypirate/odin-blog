@@ -168,6 +168,25 @@ export const authorViewReviewPost = [
         user: {
           select: { username: true },
         },
+        comments: {
+          include: {
+            user: { select: { username: true } },
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
+          // select: {
+          //   id: true,
+          //   body: true,
+          //   createdAt: true,
+          //   updatedAt: true,
+          //   user: {
+          //     select: {
+          //       username: true,
+          //     },
+          //   },
+          // },
+        },
       },
     });
 
@@ -217,6 +236,14 @@ export const view = [
       include: {
         user: {
           select: { username: true },
+        },
+      },
+      comments: {
+        include: {
+          user: { select: { username: true } },
+        },
+        orderBy: {
+          createdAt: "desc",
         },
       },
     });

@@ -24,6 +24,9 @@ class ApiService {
   }
 
   post(endpoint, data, options = {}) {
+    // console.log(endpoint);
+    // console.log(data);
+    // console.log(options);
     return this.request(endpoint, {
       method: "POST",
       body: data ? JSON.stringify(data) : null,

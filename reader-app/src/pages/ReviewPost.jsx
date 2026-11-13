@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import usePosts from "../hooks/usePosts";
 import { useParams } from "react-router";
 import useComments from "../hooks/useComments";
+import { useAuth } from "../contexts/AuthContext";
 
 export default function ReviewPost() {
   const { id } = useParams();
@@ -10,15 +11,21 @@ export default function ReviewPost() {
 
 function ReviewPostContent({ id }) {
   const { getReviewPost } = usePosts();
-  const { createReviewComment, deleteReviewComment } = useComments();
+  const { createReviewComment, editReviewComment, deleteReviewComment } =
+    useComments();
   const [post, setPost] = useState(null);
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [commentErrors, setCommentErrors] = useState([]);
   const [commentDeleteErrors, setCommentDeleteErrors] = useState({});
+  const [commentEditErrors, setCommentEditErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [editSubmitting, setEditSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const [editingId, setEditingId] = useState(null);
+  const [editText, setEditText] = useState("");
+  const { user } = useAuth();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -85,6 +92,58 @@ function ReviewPostContent({ id }) {
     setCommentDeleteErrors({ id: commentId, errors: res.errors });
   };
 
+  const handleEdit = (id, body) => {
+    setEditingId(id);
+    setEditText(body);
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+  };
+
+  const handleEditChange = (e) => {
+    setEditText(e.target.value);
+  };
+
+  const submitEdit = async () => {
+    setEditSubmitting(true);
+    setCommentEditErrors({});
+    const data = {
+      body: editText,
+      review: true,
+    };
+
+    const res = await editReviewComment(
+      { postId: post.id, commentId: editingId },
+      data,
+    );
+
+    setEditSubmitting(false);
+    if (res.ok) {
+      setPost((prev) => {
+        const updated = {
+          ...prev,
+          comments: [
+            ...prev.comments.filter((x) => x.id !== res.comment.id),
+            res.comment,
+          ],
+        };
+
+        updated.comments = updated.comments.sort(
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+        );
+        return updated;
+      });
+
+      setEditingId(null);
+      setEditText("");
+
+      return;
+    }
+
+    setCommentEditErrors({ id: editingId, errors: res.errors });
+  };
+
   if (error) throw error;
 
   if (loading) return <></>;
@@ -121,22 +180,63 @@ function ReviewPostContent({ id }) {
           <>
             {post?.comments.map((c) => (
               <div key={c.id}>
-                <div>{c.body}</div>
+                {c.id !== editingId ? (
+                  <div>{c.body}</div>
+                ) : (
+                  <input
+                    type="text"
+                    name="body"
+                    value={editText}
+                    onChange={handleEditChange}
+                  />
+                )}
                 <div>{c.createdAt}</div>
                 <div>{c.updatedAt}</div>
                 <div>{c.user.username}</div>
+                {commentEditErrors?.id === c.id
+                  ? commentEditErrors.errors.map((error, index) => (
+                      <p key={index}>{error.msg}</p>
+                    ))
+                  : ""}
                 {commentDeleteErrors?.id === c.id
                   ? commentDeleteErrors.errors.map((error, index) => (
                       <p key={index}>{error.msg}</p>
                     ))
                   : ""}
-                <button
-                  type="button"
-                  disabled={c.id === deletingId}
-                  onClick={() => handleCommentDelete(post.id, c.id)}
-                >
-                  Delete
-                </button>
+                {c.user.id === user.id && (
+                  <>
+                    {c.id !== editingId ? (
+                      <div>
+                        <button
+                          onClick={() => handleEdit(c.id, c.body)}
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                      </div>
+                    ) : (
+                      <div>
+                        <button
+                          disabled={editSubmitting}
+                          onClick={submitEdit}
+                          type="button"
+                        >
+                          Submit
+                        </button>
+                        <button onClick={cancelEdit} type="button">
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      disabled={c.id === deletingId}
+                      onClick={() => handleCommentDelete(post.id, c.id)}
+                    >
+                      Delete
+                    </button>
+                  </>
+                )}
                 <div>---</div>
               </div>
             ))}

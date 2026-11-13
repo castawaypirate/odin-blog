@@ -89,7 +89,7 @@ export const createReviewPostComment = [
           },
         },
       },
-      include: { user: { select: { username: true } } },
+      include: { user: { select: { id: true, username: true } } },
     });
 
     return res.json(comment);
@@ -145,6 +145,7 @@ export const editReviewPostComment = [
       data: {
         body: commentData.body,
       },
+      include: { user: { select: { id: true, username: true } } },
     });
 
     return res.json(updatedComment);
@@ -278,10 +279,10 @@ export const createPostComment = [
           },
         },
       },
-      include: { user: { select: { username: true } } },
+      include: { user: { select: { id: true, username: true } } },
     });
 
-
+    return res.json(comment);
   },
 ];
 
@@ -333,9 +334,10 @@ export const editPostComment = [
       data: {
         body: commentData.body,
       },
+      include: { user: { select: { id: true, username: true } } },
     });
 
-
+    return res.json(updatedComment);
   },
 ];
 

@@ -205,13 +205,21 @@ export const refresh = [
 
 export const whoAmI = [
   async (req, res) => {
-    return res.json({ username: req.user.username, role: req.user.role });
+    return res.json({
+      id: req.user.id,
+      username: req.user.username,
+      role: req.user.role,
+    });
   },
 ];
 
 export const whoAuthorAmI = [
   requireRole("Author"),
   async (req, res) => {
-    return res.json({ username: req.user.username, role: req.user.role });
+    return res.json({
+      id: req.user.id,
+      username: req.user.username,
+      role: req.user.role,
+    });
   },
 ];

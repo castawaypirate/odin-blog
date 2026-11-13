@@ -170,7 +170,7 @@ export const authorViewReviewPost = [
         },
         comments: {
           include: {
-            user: { select: { username: true } },
+            user: { select: { id: true, username: true } },
           },
           orderBy: {
             createdAt: "desc",
@@ -240,7 +240,7 @@ export const view = [
       },
       comments: {
         include: {
-          user: { select: { username: true } },
+          user: { select: { id: true, username: true } },
         },
         orderBy: {
           createdAt: "desc",

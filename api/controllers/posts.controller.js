@@ -237,13 +237,13 @@ export const view = [
         user: {
           select: { username: true },
         },
-      },
-      comments: {
-        include: {
-          user: { select: { id: true, username: true } },
-        },
-        orderBy: {
-          createdAt: "desc",
+        comments: {
+          include: {
+            user: { select: { id: true, username: true } },
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
         },
       },
     });

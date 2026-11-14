@@ -1,6 +1,4 @@
 # backlog
-- comments (feedback) in review are shown only to authors in review page
-- comments on publish
 - cron job to clean up the expired refresh tokens
 - styles
 
@@ -16,6 +14,8 @@
 - react app that uses context inside loaders and can hit authorized endpoints with access token in the loader level (optional)
 
 # done
+- comments (feedback) in review are shown only to authors in review page
+- comments on publish
 - post will have three states drafts, review, published ... so drafts will be only for the owner on the author app, review will be displayed to authors on reader app (maybe leave different kind of comments there) and published for all on the reader app
 - search in both dashboards and review posts page
 - handle usePosts errors better and find ways to test them

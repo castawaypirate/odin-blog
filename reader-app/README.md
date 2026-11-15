@@ -13,7 +13,7 @@ npm install
 
 ### 2) Install dependencies
 ```bash
-npm install react-router
+npm install react-router date-fns
 ```
 
 ### 3) Environment variables (optional)

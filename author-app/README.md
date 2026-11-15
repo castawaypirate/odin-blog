@@ -13,7 +13,7 @@ npm install
 
 ### 2) Install dependencies
 ```bash
-npm install react-router
+npm install react-router date-fns
 ```
 
 ### 3) Environment variables
@@ -55,4 +55,3 @@ App runs on `http://localhost:3001`. In development, `/api` requests are proxied
 ## Notes
 
 - Same auth model as `reader-app`: access token in memory, refresh token in an httpOnly cookie, and `withRetry` retries once after a 401.
-- `Dashboard`, `CreatePost`, `EditPost` and `ViewPost` are placeholders for now.

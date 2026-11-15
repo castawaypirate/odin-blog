@@ -16,7 +16,7 @@ Set `"type": "module"` in `package.json`.
 ### 2) Install dependencies
 ```bash
 # Core
-npm install express cors cookie-parser dotenv nodemon
+npm install express cors cookie-parser dotenv nodemon node-cron
 
 # Auth
 npm install jsonwebtoken bcryptjs passport passport-jwt express-validator
@@ -71,3 +71,4 @@ Server runs on `http://localhost:8000`. Routes are mounted under `/api`.
 ## Notes
 - `api/generated/prisma/` is gitignored. Run `npx prisma generate` after installing dependencies.
 - Refresh tokens are stored as hashed values in the database. Access tokens are sent in the Authorization header, refresh tokens are sent via httpOnly cookies.
+- Expired refresh tokens are deleted by a cron job that runs every minute.

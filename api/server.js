@@ -1,9 +1,11 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import cron from "node-cron";
 import authRouter from "./routes/auth.routes.js";
 import postsRouter from "./routes/posts.routes.js";
 import commentsRouter from "./routes/comments.routes.js";
+import { refreshCleanUp } from "./jobs/refreshCleanUp.js";
 
 const server = express();
 const port = process.env.PORT || 8000;
@@ -45,4 +47,8 @@ server.listen(port, (error) => {
   }
 
   console.log(`Server listening at port: ${port}`);
+});
+
+cron.schedule("*/1 * * * *", async () => {
+  await refreshCleanUp();
 });

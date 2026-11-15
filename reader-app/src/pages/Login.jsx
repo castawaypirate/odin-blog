@@ -23,12 +23,18 @@ export default function Login() {
     setErrors([]);
     setSubmitting(true);
     if (await login(formData, setErrors)) {
-      await fetchUser();
-      navigate("/", { replace: true });
-      return;
+      const response = await fetchUser();
+      if (response.ok) {
+        navigate("/", { replace: true });
+        return;
+      }
+      setErrors(response.errors);
     }
     setSubmitting(false);
-    setFormData({ username: formData.username, password: "" });
+    setFormData((prev) => ({
+      ...prev,
+      password: "",
+    }));
   };
 
   return (

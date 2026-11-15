@@ -24,12 +24,20 @@ export default function Register() {
     setErrors([]);
     setSubmitting(true);
     if (await register(formData, setErrors)) {
-      await fetchUser();
-      navigate("/", { replace: true });
+      const response = await fetchUser();
+      if (response.ok) {
+        navigate("/", { replace: true });
+        return;
+      }
+      setErrors([{ msg: "Account was created, please log in" }]);
       return;
     }
     setSubmitting(false);
-    setFormData({ username: formData.username, password: "", confirm: "" });
+    setFormData((prev) => ({
+      ...prev,
+      password: "",
+      confirm: "",
+    }));
   };
 
   return (

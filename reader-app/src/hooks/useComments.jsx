@@ -39,7 +39,7 @@ export default function useComments() {
   const editComment = async (params, data) => {
     try {
       const response = await withRetry((options) =>
-        commentsService.editReviewComment(params, data, options),
+        commentsService.editComment(params, data, options),
       );
       if (response.ok) {
         const result = await response.json();

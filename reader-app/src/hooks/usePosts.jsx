@@ -8,7 +8,7 @@ export default function usePosts() {
 
   const getPosts = useCallback(async (signal) => {
     try {
-      const response = await postsService.getPosts(signal);
+      const response = await postsService.getPosts({ signal });
 
       if (response.ok) {
         const result = await response.json();
@@ -31,7 +31,7 @@ export default function usePosts() {
 
   const getPost = useCallback(async (id, signal) => {
     try {
-      const response = await postsService.getPost(id, signal);
+      const response = await postsService.getPost(id, { signal });
 
       if (response.ok) {
         const result = await response.json();
@@ -65,9 +65,16 @@ export default function usePosts() {
           return { ok: true, posts: result };
         }
 
-        const status = response.status ?? response.refreshResponse.status;
+        if (response.refreshResponse) {
+          return {
+            ok: false,
+            status: response.refreshResponse.status,
+            errors: [{ msg: response.refreshResponse.msg }],
+          };
+        }
+
         const errors = await toErrors(response);
-        return { ok: false, status, errors };
+        return { ok: false, status: response.status, errors };
       } catch (err) {
         if (err.name === "AbortError") return { ok: false, aborted: true };
         console.error(err);
@@ -93,9 +100,16 @@ export default function usePosts() {
           return { ok: true, post: result };
         }
 
-        const status = response.status ?? response.refreshResponse.status;
+        if (response.refreshResponse) {
+          return {
+            ok: false,
+            status: response.refreshResponse.status,
+            errors: [{ msg: response.refreshResponse.msg }],
+          };
+        }
+
         const errors = await toErrors(response);
-        return { ok: false, status, errors };
+        return { ok: false, status: response.status, errors };
       } catch (err) {
         if (err.name === "AbortError") return { ok: false, aborted: true };
         console.error(err);

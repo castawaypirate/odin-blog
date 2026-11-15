@@ -22,12 +22,13 @@ export default function CreatePost() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
+    setErrors([]);
     const response = await createPost(formData);
     if (response.ok) {
       navigate("/", { replace: true });
       return;
     }
-    setErrors([...response.errors]);
+    setErrors(response.errors);
     setSubmitting(false);
   };
 

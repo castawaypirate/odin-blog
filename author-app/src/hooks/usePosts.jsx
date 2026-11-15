@@ -18,9 +18,16 @@ export function usePosts() {
           return { ok: true, posts: result };
         }
 
-        const status = response.status ?? response.refreshResponse.status;
+        if (response.refreshResponse) {
+          return {
+            ok: false,
+            status: response.refreshResponse.status,
+            errors: [{ msg: response.refreshResponse.msg }],
+          };
+        }
+
         const errors = await toErrors(response);
-        return { ok: false, status, errors };
+        return { ok: false, status: response.status, errors };
       } catch (err) {
         if (err.name === "AbortError") return { ok: false, aborted: true };
         console.error(err);
@@ -46,9 +53,16 @@ export function usePosts() {
           return { ok: true, post: result };
         }
 
-        const status = response.status ?? response.refreshResponse.status;
+        if (response.refreshResponse) {
+          return {
+            ok: false,
+            status: response.refreshResponse.status,
+            errors: [{ msg: response.refreshResponse.msg }],
+          };
+        }
+
         const errors = await toErrors(response);
-        return { ok: false, status, errors };
+        return { ok: false, status: response.status, errors };
       } catch (err) {
         if (err.name === "AbortError") return { ok: false, aborted: true };
         console.error(err);

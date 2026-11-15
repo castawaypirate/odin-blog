@@ -9,7 +9,7 @@ export default function EditPost() {
   const [errors, setErrors] = useState([]);
   const [fetchingError, setFetchingError] = useState();
   const { id } = useParams();
-  const navigate = useNavigate(); // maybe a back to dashboard button
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     title: "",
@@ -26,7 +26,11 @@ export default function EditPost() {
       const res = await getAuthorPost(id, signal);
       if (res.aborted) return;
       if (res.ok) {
-        setFormData({ ...res.post });
+        setFormData({
+          title: res.post.title,
+          body: res.post.body,
+          state: res.post.state,
+        });
         setLoading(false);
       } else {
         if (res.status === 404) {
@@ -51,12 +55,13 @@ export default function EditPost() {
   const handleUpdate = async (e) => {
     e.preventDefault();
     setUpdating(true);
+    setErrors([]);
     const response = await editPost(id, formData);
     if (response.ok) {
       navigate("/", { replace: true });
       return;
     }
-    setErrors([...response.errors]);
+    setErrors(response.errors);
     setUpdating(false);
   };
 

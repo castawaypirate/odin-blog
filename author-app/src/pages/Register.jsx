@@ -27,17 +27,21 @@ export default function Register() {
     if (!formData.secret) {
       setErrors([{ msg: "Secret cannot be empty" }]);
     } else if (await register(formData, setErrors)) {
-      await fetchAuthor();
-      navigate("/", { replace: true });
+      const response = await fetchAuthor();
+      if (response.ok) {
+        navigate("/", { replace: true });
+        return;
+      }
+      setErrors([{ msg: "Account was created, please log in" }]);
       return;
     }
     setSubmitting(false);
-    setFormData({
-      username: formData.username,
+    setFormData((prev) => ({
+      ...prev,
       password: "",
       confirm: "",
       secret: "",
-    });
+    }));
   };
 
   return (

@@ -73,13 +73,8 @@ export const AuthProvider = ({ children }) => {
       if (response.status !== 401) return response;
 
       const refreshResponse = await refresh();
-      if (refreshResponse.status === 401) {
-        setUser(null);
-        accessTokenRef.current = null;
-        return { ok: false, refreshResponse };
-      } else if (refreshResponse.status === 500) {
-        return { ok: false, refreshResponse };
-      } else {
+
+      if (refreshResponse.status === 200) {
         const retried = await doRequest({
           headers: {
             Authorization: `Bearer ${accessTokenRef.current}`,
@@ -90,6 +85,12 @@ export const AuthProvider = ({ children }) => {
           accessTokenRef.current = null;
         }
         return retried;
+      } else if (refreshResponse.status === 401) {
+        setUser(null);
+        accessTokenRef.current = null;
+        return { ok: false, refreshResponse };
+      } else {
+        return { ok: false, refreshResponse };
       }
     },
     [refresh],
@@ -97,8 +98,6 @@ export const AuthProvider = ({ children }) => {
 
   const fetchAuthor = useCallback(async () => {
     try {
-      setLoading(true);
-
       const response = await withRetry((options) =>
         authService.getAuthor(options),
       );
@@ -106,13 +105,26 @@ export const AuthProvider = ({ children }) => {
       if (response.ok) {
         const result = await response.json();
         setUser(result);
-      } else {
-        console.warn(response);
+        return { ok: true, author: result };
       }
+
+      if (response.refreshResponse) {
+        return {
+          ok: false,
+          status: response.refreshResponse.status,
+          errors: [{ msg: response.refreshResponse.msg }],
+        };
+      }
+
+      const errors = await toErrors(response);
+      return { ok: false, status: response.status, errors };
     } catch (err) {
       console.error(err);
-    } finally {
-      setLoading(false);
+      return {
+        ok: false,
+        status: 500,
+        errors: [{ msg: "Something went wrong" }],
+      };
     }
   }, [withRetry]);
 

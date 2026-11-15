@@ -28,7 +28,7 @@ export default function Dashboard() {
       const res = await getAuthorPosts(signal);
       if (res.aborted) return;
       if (res.ok) {
-        setPosts([...res.posts]);
+        setPosts(res.posts);
         setLoading(false);
       } else {
         setError(new Error("Failed to load posts"));
@@ -58,13 +58,13 @@ export default function Dashboard() {
     return false;
   };
 
-  const handleStateChecked = async (e) => {
-    if (stateChecked.has(e.target.value)) {
-      stateChecked.delete(e.target.value);
-    } else {
-      stateChecked.add(e.target.value);
-    }
-    setStateChecked(new Set(stateChecked));
+  const handleStateChecked = (e) => {
+    setStateChecked((prev) => {
+      const next = new Set(prev);
+      if (next.has(e.target.value)) next.delete(e.target.value);
+      else next.add(e.target.value);
+      return next;
+    });
   };
 
   const navigateToPost = (id) => {

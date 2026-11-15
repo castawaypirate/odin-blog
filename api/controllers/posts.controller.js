@@ -18,11 +18,17 @@ export const create = [
 
     const postData = matchedData(req);
 
+    let publishedAt = null;
+    if (postData.state === "Publish") {
+      publishedAt = new Date();
+    }
+
     const createdPost = await prisma.post.create({
       data: {
         title: postData.title,
         body: postData.body,
         state: postData.state,
+        publishedAt: publishedAt,
         user: {
           connect: {
             id: req.user.id,
@@ -58,9 +64,8 @@ export const edit = [
       return res.status(404).json([{ msg: "Post not found" }]);
     }
 
-    let publishedAt = null;
-    if (postData.state === "Publish") {
-      publishedAt = new Date();
+    if (postData.state === "Publish" && !postToUpdate.publishedAt) {
+      postToUpdate.publishedAt = new Date();
     }
 
     const updatedPost = await prisma.post.update({
@@ -71,7 +76,7 @@ export const edit = [
         title: postData.title,
         body: postData.body,
         state: postData.state,
-        publishedAt: publishedAt,
+        publishedAt: postToUpdate.publishedAt,
       },
     });
 
@@ -163,9 +168,10 @@ export const authorViewReviewPost = [
     const post = await prisma.post.findFirst({
       where: {
         id: postData.postId,
-        userId: {
-          not: req.user.id,
-        },
+        // I want to see my own posts in order to see the comments
+        // userId: {
+        //   not: req.user.id,
+        // },
         state: "Review",
       },
       include: {
@@ -207,9 +213,10 @@ export const authorViewReviewPosts = [
   async (req, res) => {
     const posts = await prisma.post.findMany({
       where: {
-        userId: {
-          not: req.user.id,
-        },
+        // I want to see my own posts in order to see the comments
+        // userId: {
+        //   not: req.user.id,
+        // },
         state: "Review",
       },
       include: {
@@ -244,6 +251,9 @@ export const view = [
         comments: {
           include: {
             user: { select: { id: true, username: true } },
+          },
+          where: {
+            review: false,
           },
           orderBy: {
             createdAt: "desc",

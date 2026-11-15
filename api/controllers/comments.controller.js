@@ -36,7 +36,7 @@ export const getReviewPostComments = [
       },
       include: {
         user: {
-          select: { username: true },
+          select: { id: true, username: true },
         },
       },
     });
@@ -57,18 +57,19 @@ export const createReviewPostComment = [
 
     const commentData = matchedData(req);
 
-    if (!commentData.review) {
-      return res.status(403).json([{ msg: "Forbidden comment creation" }]);
-    }
-
     const post = await prisma.post.findUnique({
       where: {
         id: commentData.postId,
+        state: "Review",
       },
     });
 
     if (!post) {
       return res.status(404).json([{ msg: "Post not found" }]);
+    }
+
+    if (!commentData.review) {
+      return res.status(403).json([{ msg: "Forbidden comment creation" }]);
     }
 
     if (post.state !== "Review") {
@@ -110,13 +111,10 @@ export const editReviewPostComment = [
 
     const commentData = matchedData(req);
 
-    if (!commentData.review) {
-      return res.status(403).json([{ msg: "Forbidden comment update" }]);
-    }
-
     const post = await prisma.post.findUnique({
       where: {
         id: commentData.postId,
+        state: "Review",
       },
     });
 
@@ -124,13 +122,19 @@ export const editReviewPostComment = [
       return res.status(404).json([{ msg: "Post not found" }]);
     }
 
+    if (!commentData.review) {
+      return res.status(403).json([{ msg: "Forbidden comment update" }]);
+    }
+
     if (post.state !== "Review") {
-      return res.status(403).json([{ msg: "Forbidden comment creation" }]);
+      return res.status(403).json([{ msg: "Forbidden comment update" }]);
     }
 
     const comment = await prisma.comment.findUnique({
       where: {
         id: commentData.commentId,
+        postId: post.id,
+        review: true,
         userId: req.user.id,
       },
     });
@@ -168,6 +172,7 @@ export const removeReviewPostComment = [
     const post = await prisma.post.findUnique({
       where: {
         id: commentData.postId,
+        state: "Review",
       },
     });
 
@@ -182,6 +187,8 @@ export const removeReviewPostComment = [
     const comment = await prisma.comment.findUnique({
       where: {
         id: commentData.commentId,
+        postId: post.id,
+        review: true,
         userId: req.user.id,
       },
     });
@@ -224,10 +231,11 @@ export const getPostComments = [
     const comments = await prisma.comment.findMany({
       where: {
         postId: commentData.postId,
+        review: false,
       },
       include: {
         user: {
-          select: { username: true },
+          select: { id: true, username: true },
         },
       },
     });
@@ -247,18 +255,19 @@ export const createPostComment = [
 
     const commentData = matchedData(req);
 
-    if (commentData.review) {
-      return res.status(403).json([{ msg: "Forbidden comment creation" }]);
-    }
-
     const post = await prisma.post.findUnique({
       where: {
         id: commentData.postId,
+        state: "Publish",
       },
     });
 
     if (!post) {
       return res.status(404).json([{ msg: "Post not found" }]);
+    }
+
+    if (commentData.review) {
+      return res.status(403).json([{ msg: "Forbidden comment creation" }]);
     }
 
     if (post.state !== "Publish") {
@@ -299,13 +308,10 @@ export const editPostComment = [
 
     const commentData = matchedData(req);
 
-    if (commentData.review) {
-      return res.status(403).json([{ msg: "Forbidden comment update" }]);
-    }
-
     const post = await prisma.post.findUnique({
       where: {
         id: commentData.postId,
+        state: "Publish",
       },
     });
 
@@ -313,13 +319,19 @@ export const editPostComment = [
       return res.status(404).json([{ msg: "Post not found" }]);
     }
 
+    if (commentData.review) {
+      return res.status(403).json([{ msg: "Forbidden comment update" }]);
+    }
+
     if (post.state !== "Publish") {
-      return res.status(403).json([{ msg: "Forbidden comment creation" }]);
+      return res.status(403).json([{ msg: "Forbidden comment update" }]);
     }
 
     const comment = await prisma.comment.findUnique({
       where: {
         id: commentData.commentId,
+        postId: post.id,
+        review: false,
         userId: req.user.id,
       },
     });
@@ -356,6 +368,7 @@ export const removePostComment = [
     const post = await prisma.post.findUnique({
       where: {
         id: commentData.postId,
+        state: "Publish",
       },
     });
 
@@ -370,6 +383,8 @@ export const removePostComment = [
     const comment = await prisma.comment.findUnique({
       where: {
         id: commentData.commentId,
+        postId: post.id,
+        review: false,
         userId: req.user.id,
       },
     });

@@ -1,7 +1,8 @@
-import { validationResult, matchedData } from "express-validator";
+import { matchedData } from "express-validator";
 import { prisma } from "../lib/prisma.js";
 import requireRole from "../middleware/requireRole.js";
 import {
+  validationResult,
   validatePostId,
   validateCommentId,
   validateComment,

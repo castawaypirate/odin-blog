@@ -1,7 +1,11 @@
-import { validationResult, matchedData } from "express-validator";
+import { matchedData } from "express-validator";
 import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma.js";
-import { validateLogin, validateRegister } from "../middleware/validate.js";
+import {
+  validationResult,
+  validateLogin,
+  validateRegister,
+} from "../middleware/validate.js";
 import {
   generateAccessToken,
   generateTokens,

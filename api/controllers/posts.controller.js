@@ -1,7 +1,11 @@
-import { validationResult, matchedData } from "express-validator";
+import { matchedData } from "express-validator";
 import { prisma } from "../lib/prisma.js";
 import requireRole from "../middleware/requireRole.js";
-import { validatePost, validatePostId } from "../middleware/validate.js";
+import {
+  validationResult,
+  validatePost,
+  validatePostId,
+} from "../middleware/validate.js";
 
 export const create = [
   requireRole("Author"),

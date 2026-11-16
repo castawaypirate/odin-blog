@@ -43,6 +43,7 @@ Create `.env` in `api/` with the following:
 ```env
 NODE_ENV=development
 DATABASE_URL="postgresql://user:password@localhost:5432/odin_blog?schema=public"
+DIRECT_URL="postgresql://user:password@localhost:5432/odin_blog?schema=public"
 PORT=8000
 CORS_ORIGIN=http://localhost:3000,http://localhost:3001
 

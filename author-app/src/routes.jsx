@@ -2,7 +2,7 @@ import App from "./App";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Error from "./pages/Error";
+import ErrorPage from "./pages/ErrorPage";
 import PublicOnlyRoute from "./components/guards/PublicOnlyRoute";
 import AuthorRoute from "./components/guards/AuthorRoute";
 import CreatePost from "./pages/CreatePost";
@@ -13,7 +13,7 @@ const routes = [
   {
     path: "/",
     element: <App />,
-    errorElement: <Error />,
+    errorElement: <ErrorPage />,
     children: [
       {
         path: "/",

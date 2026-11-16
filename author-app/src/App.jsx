@@ -1,13 +1,16 @@
 import { Outlet } from "react-router";
-import "./App.css";
 import { AuthProvider } from "./contexts/AuthContext";
 import NavBar from "./components/NavBar";
+
+import styles from "./App.module.css";
 
 function App() {
   return (
     <AuthProvider>
       <NavBar />
-      <Outlet />
+      <main className={styles.main}>
+        <Outlet />
+      </main>
     </AuthProvider>
   );
 }

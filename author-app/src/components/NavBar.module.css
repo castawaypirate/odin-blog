@@ -1,0 +1,63 @@
+.nav {
+  border-bottom: 1px solid #000;
+}
+
+.navContent {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+}
+
+.dashboardHeader,
+.authHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.links,
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.account {
+  gap: 0.5rem;
+}
+
+.links a {
+  text-decoration: none;
+  text-transform: lowercase;
+}
+
+.links a + a::before {
+  content: "|";
+  display: inline-block;
+  margin: 0 0.5rem;
+}
+
+.links a:hover,
+.logout:hover {
+  text-decoration: underline;
+}
+
+.links a:global(.active) {
+  font-weight: bold;
+}
+
+.username {
+  font-weight: bold;
+}
+
+.logout {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: lowercase;
+  cursor: pointer;
+}

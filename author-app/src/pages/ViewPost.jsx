@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { format } from "date-fns";
 import { usePosts } from "../hooks/usePosts";
-import { useNavigate, useParams } from "react-router";
+
+import styles from "./ViewPost.module.css";
 
 export default function ViewPost() {
   const { getAuthorPost, deletePost } = usePosts();
@@ -54,22 +57,30 @@ export default function ViewPost() {
   if (loading) return <></>;
 
   return (
-    <div>
-      <h1>{post?.title}</h1>
-      <p>{post?.body}</p>
-      <div>{post?.state}</div>
-      <div>{post?.createdAt}</div>
-      <div>{post?.updatedAt}</div>
-      <button
-        disabled={deleteSubmitting}
-        onClick={() => handleDeletePost(post.id)}
-      >
-        Delete
-      </button>
+    <article className={styles.post}>
+      <h1 className={styles.title}>{post.title}</h1>
+      <div className={styles.meta}>
+        <span>{post.state}</span>
+        <span>created {format(post.createdAt, "MMM d, yyyy")}</span>
+        <span>updated {format(post.updatedAt, "MMM d, yyyy")}</span>
+        <Link to={`/edit/${post.id}`}>edit</Link>
+        <button
+          disabled={deleteSubmitting}
+          onClick={() => handleDeletePost(post.id)}
+        >
+          delete
+        </button>
+      </div>
       {deletingError &&
         deletingError.errors.map((error, index) => (
-          <p key={index}>{error.msg}</p>
+          <p key={index} className={styles.error}>
+            {error.msg}
+          </p>
         ))}
-    </div>
+      <p className={styles.body}>{post.body}</p>
+      <Link to="/" className={styles.back}>
+        ← back to dashboard
+      </Link>
+    </article>
   );
 }

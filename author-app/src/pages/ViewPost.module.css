@@ -1,0 +1,70 @@
+.post {
+  max-width: 40rem;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+.title {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-size: 0.75rem;
+}
+
+.meta > *:not(:last-child)::after {
+  content: "|";
+  display: inline-block;
+  margin: 0 0.4rem;
+}
+
+.meta a {
+  text-decoration: none;
+}
+
+.meta button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.back {
+  margin-top: 1rem;
+}
+
+.back:hover,
+.meta a:hover,
+.meta button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.meta button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.error {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.body {
+  margin: 1.5rem 0 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

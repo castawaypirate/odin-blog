@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { usePosts } from "../hooks/usePosts";
+
+import styles from "./PostForm.module.css";
 
 export default function EditPost() {
   const { getAuthorPost, editPost } = usePosts();
@@ -75,10 +77,14 @@ export default function EditPost() {
 
   return (
     <>
-      <form onSubmit={handleUpdate}>
+      <form className={styles.form} onSubmit={handleUpdate}>
         <h1>Edit post</h1>
         {errors.length
-          ? errors.map((error, index) => <p key={index}>{error.msg}</p>)
+          ? errors.map((error, index) => (
+              <p key={index} className={styles.error}>
+                {error.msg}
+              </p>
+            ))
           : ""}
         <div>
           <input
@@ -100,7 +106,10 @@ export default function EditPost() {
           />
         </div>
 
-        <div>
+        <div className={styles.actions}>
+          <button disabled={updating} type="submit">
+            Update
+          </button>
           <select
             name="state"
             id="state"
@@ -112,10 +121,10 @@ export default function EditPost() {
             <option value="Publish">Publish</option>
           </select>
         </div>
-        <button disabled={updating} type="submit">
-          Update
-        </button>
       </form>
+      <Link to="/" className={styles.back}>
+        ← back to dashboard
+      </Link>
     </>
   );
 }

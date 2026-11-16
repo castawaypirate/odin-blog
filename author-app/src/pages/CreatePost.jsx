@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { usePosts } from "../hooks/usePosts";
+
+import styles from "./PostForm.module.css";
 
 export default function CreatePost() {
   const { createPost } = usePosts();
@@ -34,10 +36,14 @@ export default function CreatePost() {
 
   return (
     <>
-      <form onSubmit={handleSubmit}>
+      <form className={styles.form} onSubmit={handleSubmit}>
         <h1>Create post</h1>
         {errors.length
-          ? errors.map((error, index) => <p key={index}>{error.msg}</p>)
+          ? errors.map((error, index) => (
+              <p key={index} className={styles.error}>
+                {error.msg}
+              </p>
+            ))
           : ""}
         <div>
           <input
@@ -59,7 +65,10 @@ export default function CreatePost() {
           />
         </div>
 
-        <div>
+        <div className={styles.actions}>
+          <button disabled={submitting} type="submit">
+            Create
+          </button>
           <select
             name="state"
             id="state"
@@ -71,10 +80,10 @@ export default function CreatePost() {
             <option value="Publish">Publish</option>
           </select>
         </div>
-        <button disabled={submitting} type="submit">
-          Create
-        </button>
       </form>
+      <Link to="/" className={styles.back}>
+        ← back to dashboard
+      </Link>
     </>
   );
 }

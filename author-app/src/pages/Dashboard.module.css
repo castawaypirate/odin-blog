@@ -1,14 +1,90 @@
-.postTitle {
-  width: fit-content;
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
 }
 
-.postTitle:hover {
-  cursor: pointer;
+.search {
+  width: 100%;
+  max-width: 20rem;
+  padding: 0.25rem;
+  border: 1px solid #000;
+  border-radius: 0;
+  font-size: 1rem;
 }
 
 .checkboxGroup {
-  input:hover,
-  label:hover {
-    cursor: pointer;
-  }
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.checkboxGroup input {
+  margin: 0;
+  accent-color: #000;
+  cursor: pointer;
+}
+
+.checkboxGroup label {
+  margin-right: 0.5rem;
+  cursor: pointer;
+}
+
+.postList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.postTitle {
+  font-size: 1.25rem;
+  font-weight: bold;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.postMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-size: 0.75rem;
+}
+
+.postMeta > *:not(:last-child)::after {
+  content: "|";
+  display: inline-block;
+  margin: 0 0.4rem;
+}
+
+.postMeta a {
+  text-decoration: none;
+}
+
+.postMeta button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.postTitle:hover,
+.postMeta a:hover,
+.postMeta button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.postMeta button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.error {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  font-weight: bold;
 }

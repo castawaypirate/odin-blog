@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { Link } from "react-router";
+import { format } from "date-fns";
 import { usePosts } from "../hooks/usePosts";
-import { useRef } from "react";
-import { useNavigate } from "react-router";
 
 import styles from "./Dashboard.module.css";
 
@@ -16,7 +16,6 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [deletingError, setDeletingError] = useState(null);
-  const navigate = useNavigate();
   const controller = useRef(null);
 
   useEffect(() => {
@@ -67,14 +66,6 @@ export default function Dashboard() {
     });
   };
 
-  const navigateToPost = (id) => {
-    navigate(`/post/${id}`);
-  };
-
-  const navigateToEditPost = (id) => {
-    navigate(`/edit/${id}`);
-  };
-
   const handleDeletePost = async (id) => {
     setDeletingId(id);
     setDeletingError(null);
@@ -90,79 +81,82 @@ export default function Dashboard() {
 
   if (error) throw error;
 
-  if (loading) return <></>;
+  if (loading) {
+    return <></>;
+  }
+
+  const visiblePosts = posts.filter(
+    (p) => searchedPosts(p.title, p.body) && stateChecked.has(p.state),
+  );
 
   return (
     <>
-      <h1>Author posts</h1>
-      <div>
+      <h1>Dashboard</h1>
+      <div className={styles.toolbar}>
         <input
           type="search"
           value={search}
+          className={styles.search}
           onChange={handleSearch}
           placeholder="Search posts..."
         />
+        <div className={styles.checkboxGroup}>
+          <input
+            type="checkbox"
+            id="draft"
+            value="Draft"
+            checked={stateChecked.has("Draft")}
+            onChange={handleStateChecked}
+          />
+          <label htmlFor="draft">Draft</label>
+          <input
+            type="checkbox"
+            id="review"
+            value="Review"
+            checked={stateChecked.has("Review")}
+            onChange={handleStateChecked}
+          />
+          <label htmlFor="review">Review</label>
+          <input
+            type="checkbox"
+            id="publish"
+            value="Publish"
+            checked={stateChecked.has("Publish")}
+            onChange={handleStateChecked}
+          />
+          <label htmlFor="publish">Publish</label>
+        </div>
       </div>
-      <div className={styles.checkboxGroup}>
-        <input
-          type="checkbox"
-          id="draft"
-          value="Draft"
-          checked={stateChecked.has("Draft")}
-          onChange={handleStateChecked}
-        />
-        <label htmlFor="draft">Draft</label>
-        <input
-          type="checkbox"
-          id="review"
-          value="Review"
-          checked={stateChecked.has("Review")}
-          onChange={handleStateChecked}
-        />
-        <label htmlFor="review">Review</label>
-        <input
-          type="checkbox"
-          id="publish"
-          value="Publish"
-          checked={stateChecked.has("Publish")}
-          onChange={handleStateChecked}
-        />
-        <label htmlFor="publish">Publish</label>
-      </div>
-      <div>
+      <div className={styles.postList}>
         {posts?.length > 0 ? (
-          posts.map(
-            (post) =>
-              stateChecked.has(post.state) &&
-              searchedPosts(post.title, post.body) && (
-                <div key={post.id}>
-                  <div
-                    className={styles.postTitle}
-                    onClick={() => navigateToPost(post.id)}
-                  >
-                    {post.title}
-                  </div>
-                  {/* <div>{post.body}</div> */}
-                  <div>{post.state}</div>
-                  <div>{post.createdAt}</div>
-                  <div>{post.updatedAt}</div>
-                  <button onClick={() => navigateToEditPost(post.id)}>
-                    Edit
-                  </button>
-
-                  {deletingError?.postId === post.id
-                    ? deletingError.errors.map((error, index) => (
-                        <p key={index}>{error.msg}</p>
-                      ))
-                    : ""}
+          visiblePosts.length > 0 ? (
+            visiblePosts.map((post) => (
+              <div key={post.id} className={styles.postItem}>
+                <Link to={`/post/${post.id}`} className={styles.postTitle}>
+                  {post.title}
+                </Link>
+                <div className={styles.postMeta}>
+                  <span>{post.state}</span>
+                  <span>created {format(post.createdAt, "MMM d, yyyy")}</span>
+                  <span>updated {format(post.updatedAt, "MMM d, yyyy")}</span>
+                  <Link to={`/edit/${post.id}`}>edit</Link>
                   <button
                     disabled={deletingId === post.id}
                     onClick={() => handleDeletePost(post.id)}
                   >
-                    Delete
+                    delete
                   </button>
                 </div>
-              ),
+                {deletingError?.postId === post.id &&
+                  deletingError.errors.map((error, index) => (
+                    <p key={index} className={styles.error}>
+                      {error.msg}
+                    </p>
+                  ))}
+              </div>
+            ))
+          ) : (
+            <div>No posts found</div>
           )
         ) : (
           <div>No posts yet</div>

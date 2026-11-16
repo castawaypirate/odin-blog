@@ -3,7 +3,7 @@ import Home from "./pages/Home";
 import ViewPost from "./pages/ViewPost";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Error from "./pages/Error";
+import ErrorPage from "./pages/ErrorPage";
 import PublicOnlyRoute from "./components/guards/PublicOnlyRoute";
 import ReviewPosts from "./pages/ReviewPosts";
 import ReviewPost from "./pages/ReviewPost";
@@ -46,7 +46,7 @@ const routes = [
   {
     path: "/",
     element: <App />,
-    errorElement: <Error />,
+    errorElement: <ErrorPage />,
     // middleware: [authMiddleware],
     children: [
       {

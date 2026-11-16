@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
-import usePosts from "../hooks/usePosts";
 import { useParams } from "react-router";
+import { format } from "date-fns";
+import usePosts from "../hooks/usePosts";
 import useComments from "../hooks/useComments";
 import { useAuth } from "../contexts/AuthContext";
+
+import styles from "./PostPage.module.css";
 
 export default function ViewPost() {
   const { id } = useParams();
@@ -14,7 +17,7 @@ function ViewPostContent({ id }) {
   const { createComment, editComment, deleteComment } = useComments();
   const [post, setPost] = useState(null);
   const [comment, setComment] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [commentErrors, setCommentErrors] = useState([]);
   const [commentDeleteErrors, setCommentDeleteErrors] = useState({});
@@ -98,6 +101,7 @@ function ViewPostContent({ id }) {
 
   const cancelEdit = () => {
     setEditingId(null);
+    setEditText("");
   };
 
   const handleEditChange = (e) => {
@@ -106,7 +110,7 @@ function ViewPostContent({ id }) {
 
   const submitEdit = async () => {
     setEditSubmitting(true);
-    setCommentEditErrors({});
+    setCommentEditErrors(null);
     const data = {
       body: editText,
       review: false,
@@ -149,105 +153,123 @@ function ViewPostContent({ id }) {
 
   return (
     <div>
-      <h1>{post?.title}</h1>
-      <p>{post?.body}</p>
-      <div>{post?.user.username}</div>
-      <div>{post?.createdAt}</div>
-      <div>{post?.updatedAt}</div>
-      {user && (
-        <>
-          <div>---</div>
-          <div>
-            <form onSubmit={handleCommentSubmit}>
-              {commentErrors.length
-                ? commentErrors.map((error, index) => (
-                    <p key={index}>{error.msg}</p>
-                  ))
-                : ""}
+      <article className={styles.post}>
+        <h1 className={styles.title}>{post.title}</h1>
+        <div className={styles.meta}>
+          <span>by {post.user.username}</span>
+          {post.publishedAt && (
+            <span>{format(post.publishedAt, "MMM d, yyyy")}</span>
+          )}
+        </div>
+        <p className={styles.body}>{post.body}</p>
+      </article>
+
+      <section className={styles.comments}>
+        <h2 className={styles.commentsTitle}>Comments</h2>
+
+        {user && (
+          <form className={styles.commentForm} onSubmit={handleCommentSubmit}>
+            <div className={styles.row}>
               <input
                 type="text"
                 name="body"
+                className={styles.input}
                 value={comment}
                 onChange={handleCommentChange}
+                placeholder="Add a comment..."
               />
-              <button disabled={submitting} type="submit">
+              <button
+                className={styles.button}
+                disabled={submitting}
+                type="submit"
+              >
                 Comment
               </button>
-            </form>
-          </div>
-        </>
-      )}
-      <div>---</div>
-      <div>
-        {post?.comments.length > 0 ? (
-          <>
-            {post?.comments.map((c) => (
-              <div key={c.id}>
+            </div>
+
+            {commentErrors.length
+              ? commentErrors.map((error, index) => (
+                  <p key={index} className={styles.error}>
+                    {error.msg}
+                  </p>
+                ))
+              : ""}
+          </form>
+        )}
+
+        <div className={styles.commentList}>
+          {post.comments.length > 0 ? (
+            post.comments.map((c) => (
+              <div key={c.id} className={styles.comment}>
                 {c.id !== editingId ? (
-                  <div>{c.body}</div>
+                  <p className={styles.commentBody}>{c.body}</p>
                 ) : (
-                  <input
-                    type="text"
-                    name="body"
-                    value={editText}
-                    onChange={handleEditChange}
-                  />
+                  <div className={styles.row}>
+                    <input
+                      type="text"
+                      name="body"
+                      className={styles.input}
+                      value={editText}
+                      onChange={handleEditChange}
+                    />
+                    <button
+                      className={styles.button}
+                      disabled={editSubmitting}
+                      onClick={submitEdit}
+                      type="button"
+                    >
+                      Save
+                    </button>
+                  </div>
                 )}
-                <div>{c.createdAt}</div>
-                <div>{c.updatedAt}</div>
-                <div>{c.user.username}</div>
-                {commentEditErrors?.id === c.id
-                  ? commentEditErrors.errors.map((error, index) => (
-                      <p key={index}>{error.msg}</p>
-                    ))
-                  : ""}
-                {commentDeleteErrors?.id === c.id
-                  ? commentDeleteErrors.errors.map((error, index) => (
-                      <p key={index}>{error.msg}</p>
-                    ))
-                  : ""}
-                {user && c.user.id === user.id && (
-                  <>
-                    {c.id !== editingId ? (
-                      <div>
-                        <button
-                          onClick={() => handleEdit(c.id, c.body)}
-                          type="button"
-                        >
-                          Edit
-                        </button>
-                      </div>
+
+                {commentEditErrors?.id === c.id &&
+                  commentEditErrors.errors.map((error, index) => (
+                    <p key={index} className={styles.error}>
+                      {error.msg}
+                    </p>
+                  ))}
+                {commentDeleteErrors?.id === c.id &&
+                  commentDeleteErrors.errors.map((error, index) => (
+                    <p key={index} className={styles.error}>
+                      {error.msg}
+                    </p>
+                  ))}
+
+                <div className={styles.meta}>
+                  <span className={styles.author}>{c.user.username}</span>
+                  <span>{format(c.createdAt, "MMM d, yyyy")}</span>
+                  {user &&
+                    c.user.id === user.id &&
+                    (c.id !== editingId ? (
+                      <button
+                        type="button"
+                        onClick={() => handleEdit(c.id, c.body)}
+                      >
+                        edit
+                      </button>
                     ) : (
-                      <div>
-                        <button
-                          disabled={editSubmitting}
-                          onClick={submitEdit}
-                          type="button"
-                        >
-                          Submit
-                        </button>
-                        <button onClick={cancelEdit} type="button">
-                          Cancel
-                        </button>
-                      </div>
-                    )}
+                      <button type="button" onClick={cancelEdit}>
+                        cancel
+                      </button>
+                    ))}
+                  {user && c.user.id === user.id && (
                     <button
                       type="button"
                       disabled={c.id === deletingId}
                       onClick={() => handleCommentDelete(post.id, c.id)}
                     >
-                      Delete
+                      delete
                     </button>
-                  </>
-                )}
-                <div>---</div>
+                  )}
+                </div>
               </div>
-            ))}
-          </>
-        ) : (
-          <div>No comments for this post yet</div>
-        )}
-      </div>
+            ))
+          ) : (
+            <div>No comments for this post yet</div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

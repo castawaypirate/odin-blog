@@ -1,7 +1,42 @@
+.toolbar {
+  margin-bottom: 1rem;
+}
+
+.search {
+  width: 100%;
+  max-width: 20rem;
+  padding: 0.25rem;
+  border: 1px solid #000;
+  border-radius: 0;
+  font-size: 1rem;
+}
+
+.postList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 .postTitle {
-  width: fit-content;
+  font-size: 1.25rem;
+  font-weight: bold;
+  text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .postTitle:hover {
-  cursor: pointer;
+  text-decoration: underline;
+}
+
+.postMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-size: 0.75rem;
+}
+
+.postMeta > *:not(:last-child)::after {
+  content: "|";
+  display: inline-block;
+  margin: 0 0.4rem;
 }

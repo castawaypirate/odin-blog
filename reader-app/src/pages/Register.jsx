@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
 
+import styles from "./AuthForm.module.css";
+
 export default function Register() {
   const { register, fetchUser } = useAuth();
   const [submitting, setSubmitting] = useState(false);
@@ -42,10 +44,14 @@ export default function Register() {
 
   return (
     <>
-      <form onSubmit={handleSubmit}>
+      <form className={styles.form} onSubmit={handleSubmit}>
         <h1>Register</h1>
         {errors.length
-          ? errors.map((error, index) => <p key={index}>{error.msg}</p>)
+          ? errors.map((error, index) => (
+              <p key={index} className={styles.error}>
+                {error.msg}
+              </p>
+            ))
           : ""}
         <div>
           <label htmlFor="username">Username</label>
@@ -55,6 +61,7 @@ export default function Register() {
             name="username"
             id="username"
             value={formData.username}
+            autoComplete="username"
           />
         </div>
         <div>
@@ -65,6 +72,7 @@ export default function Register() {
             name="password"
             id="password"
             value={formData.password}
+            autoComplete="new-password"
           />
         </div>
         <div>
@@ -75,6 +83,7 @@ export default function Register() {
             name="confirm"
             id="confirm"
             value={formData.confirm}
+            autoComplete="new-password"
           />
         </div>
         <button disabled={submitting} type="submit">

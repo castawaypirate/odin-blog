@@ -1,6 +1,8 @@
 import { NavLink, useNavigate } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
 
+import styles from "./NavBar.module.css";
+
 export default function NavBar() {
   const { user, logout, loading, isAuthorized } = useAuth();
   const navigate = useNavigate();
@@ -14,37 +16,41 @@ export default function NavBar() {
   };
 
   return (
-    <nav>
-      <div>
-        <NavLink to="/">Posts</NavLink>
-        {loading ? (
-          <></>
-        ) : (
-          <>
-            {isAuthorized("Author") && <NavLink to="/review">Review</NavLink>}
-          </>
-        )}
-      </div>
+    <nav className={styles.nav}>
+      <div className={styles.navContent}>
+        <div className={styles.links}>
+          <NavLink to="/">Posts</NavLink>
+          {loading ? (
+            <></>
+          ) : (
+            <>
+              {isAuthorized("Author") && <NavLink to="/review">Review</NavLink>}
+            </>
+          )}
+        </div>
 
-      <div>
-        {loading ? (
-          <></>
-        ) : (
-          <>
-            {user ? (
-              <>
-                <span>{user.username}</span>
-                {/* <NavLink onClick={handleLogout}>Logout</NavLink> */}
-                <button onClick={handleLogout}>Logout</button>
-              </>
-            ) : (
-              <>
-                <NavLink to="/login">Login</NavLink>
-                <NavLink to="/register">Register</NavLink>
-              </>
-            )}
-          </>
-        )}
+        <div className={styles.account}>
+          {loading ? (
+            <></>
+          ) : (
+            <>
+              {user ? (
+                <>
+                  <span className={styles.username}>{user.username}</span>
+                  {/* <NavLink onClick={handleLogout}>Logout</NavLink> */}
+                  <button className={styles.logout} onClick={handleLogout}>
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <NavLink to="/login">Login</NavLink>
+                  <NavLink to="/register">Register</NavLink>
+                </>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </nav>
   );

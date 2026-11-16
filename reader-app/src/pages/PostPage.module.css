@@ -1,0 +1,129 @@
+.post,
+.comments {
+  max-width: 40rem;
+}
+
+.title {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-size: 0.75rem;
+}
+
+.meta > *:not(:last-child)::after {
+  content: "|";
+  display: inline-block;
+  margin: 0 0.4rem;
+  font-weight: normal;
+}
+
+.meta button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.meta button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.meta button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.author {
+  font-weight: bold;
+}
+
+.body {
+  margin: 1.5rem 0 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comments {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #000;
+}
+
+.commentsTitle {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.commentForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem;
+  border: 1px solid #000;
+  border-radius: 0;
+  font-size: 1rem;
+}
+
+.button {
+  padding: 0.25rem 1rem;
+  border: 1px solid #000;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: #000;
+  color: #fff;
+}
+
+.button:disabled {
+  border-style: dashed;
+  cursor: default;
+}
+
+.commentList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.comment {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.commentBody {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: bold;
+}

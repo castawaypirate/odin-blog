@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router";
+import { format } from "date-fns";
 import usePosts from "../hooks/usePosts";
-import { useNavigate } from "react-router";
 
 import styles from "./ReviewPosts.module.css";
 
@@ -8,9 +9,8 @@ export default function PostsReview() {
   const { getReviewPosts } = usePosts();
   const [search, setSearch] = useState("");
   const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const navigate = useNavigate();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -21,7 +21,7 @@ export default function PostsReview() {
       const res = await getReviewPosts(signal);
       if (res.aborted) return;
       if (res.ok) {
-        setPosts([...res.posts]);
+        setPosts(res.posts);
         setLoading(false);
       } else {
         setError(new Error("Failed to fetch posts for review"));
@@ -52,40 +52,48 @@ export default function PostsReview() {
     return false;
   };
 
-  const navigateToReviewPost = (id) => {
-    navigate(`/review/${id}`);
-  };
-
   if (error) throw error;
 
   if (loading) return <></>;
 
+  const visiblePosts = posts.filter((p) =>
+    searchedReviewPosts(p.title, p.body, p.user.username),
+  );
+
   return (
     <div>
-      <div>
+      <h1>Review</h1>
+      <div className={styles.toolbar}>
         <input
           type="search"
           name="search"
+          className={styles.search}
+          placeholder="Search posts..."
           value={search}
           onChange={handleSearch}
         />
       </div>
-      <div>
-        {posts.map(
-          (p) =>
-            searchedReviewPosts(p.title, p.body, p.user.username) && (
+
+      <div className={styles.postList}>
+        {posts.length > 0 ? (
+          visiblePosts.length > 0 ? (
+            visiblePosts.map((p) => (
               <div key={p.id}>
-                <div
-                  className={styles.postTitle}
-                  onClick={() => navigateToReviewPost(p.id)}
-                >
+                <Link to={`/review/${p.id}`} className={styles.postTitle}>
                   {p.title}
+                </Link>
+                <div className={styles.postMeta}>
+                  <span>by {p.user.username}</span>
+                  <span>created {format(p.createdAt, "MMM d, yyyy")}</span>
+                  <span>updated {format(p.updatedAt, "MMM d, yyyy")}</span>
                 </div>
-                <div>{p.user.username}</div>
-                <div>{p.createdAt}</div>
-                <div>{p.updatedAt}</div>
               </div>
-            ),
+            ))
+          ) : (
+            <div>No posts found</div>
+          )
+        ) : (
+          <div>No posts to review</div>
         )}
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
+import { format } from "date-fns";
 import usePosts from "../hooks/usePosts";
-import { useNavigate } from "react-router";
 
 import styles from "./Home.module.css";
 
@@ -8,9 +9,8 @@ export default function Home() {
   const { getPosts } = usePosts();
   const [search, setSearch] = useState("");
   const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const navigate = useNavigate();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -20,7 +20,7 @@ export default function Home() {
       const res = await getPosts(signal);
       if (res.aborted) return;
       if (res.ok) {
-        setPosts([...res.posts]);
+        setPosts(res.posts);
 
         setLoading(false);
       } else {
@@ -50,10 +50,6 @@ export default function Home() {
     return false;
   };
 
-  const navigatePost = (id) => {
-    navigate(`/post/${id}`);
-  };
-
   if (error) {
     throw error;
   }
@@ -62,32 +58,49 @@ export default function Home() {
     return <></>;
   }
 
+  const visiblePosts = posts.filter((p) =>
+    searchedPosts(p.title, p.body, p.user.username),
+  );
+
   return (
     <div>
-      <div>
+      <h1>Posts</h1>
+      <div className={styles.toolbar}>
         <input
           type="search"
           name="search"
+          className={styles.search}
+          placeholder="Search posts..."
           value={search}
           onChange={handleSearch}
         />
       </div>
 
-      <div>
-        {posts.map(
-          (p) =>
-            searchedPosts(p.title, p.body, p.user.username) && (
-              <div key={p.id}>
-                <div
-                  className={styles.postTitle}
-                  onClick={() => navigatePost(p.id)}
-                >
-                  {p.title}
-                </div>
-                <div>{p.user.username}</div>
-                <div>{p.publishedAt}</div>
-              </div>
-            ),
+      <div className={styles.postList}>
+        {posts.length > 0 ? (
+          <>
+            {visiblePosts.length > 0 ? (
+              <>
+                {visiblePosts.map((p) => (
+                  <div key={p.id}>
+                    <Link to={`/post/${p.id}`} className={styles.postTitle}>
+                      {p.title}
+                    </Link>
+                    <div className={styles.postMeta}>
+                      <span>by {p.user.username}</span>
+                      {p.publishedAt && (
+                        <span>{format(p.publishedAt, "MMM d, yyyy")}</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </>
+            ) : (
+              <div>No posts found</div>
+            )}
+          </>
+        ) : (
+          <div>No posts yet</div>
         )}
       </div>
     </div>

@@ -1,19 +1,18 @@
 # backlog
-- cron job to clean up the expired refresh tokens
-- styles
-
 - don't forget helmet and rateLimit (for some reason)
 - ask agent what did I not implement about refresh token (maybe this was about rotation)
-
-- author's comment carries a badge
-- reviewed button which can be pressed by authors to indicate that they reviewed the post - unreviewed posts in review page are styled differently - after author edits the post and updates review counter is zeroed and the post is shown again in review as unreviewed
 
 - refresh token rotation + revoked field for refresh tokens (optional)
 - session id (meaning refresh token id) in the access token, checked per request (optional)
 - refresh endpoint call for author app should check if user is author (optional)
 - react app that uses context inside loaders and can hit authorized endpoints with access token in the loader level (optional)
 
+- author's comment carries a badge (skipped)
+- reviewed button which can be pressed by authors to indicate that they reviewed the post - unreviewed posts in review page are styled differently - after author edits the post and updates review counter is zeroed and the post is shown again in review as unreviewed (skipped)
+
 # done
+- styles
+- cron job to clean up the expired refresh tokens
 - comments (feedback) in review are shown only to authors in review page
 - comments on publish
 - post will have three states drafts, review, published ... so drafts will be only for the owner on the author app, review will be displayed to authors on reader app (maybe leave different kind of comments there) and published for all on the reader app
@@ -33,6 +32,8 @@
 
 
 # targets
+- [27/11] fixes and deployment
+- [25/11] styles and deployment (didn't get it)
 - [24/11] edit review comment and publish comments
 - [10/11] comments api, review comments show on review posts both for author and reader app
 - [9/11] home with published and search, view post page, review articles page and review post page
@@ -51,7 +52,7 @@
 
 # planned
 - [for the next time (below we have current dates)]: 
-    - [25/11]
+    - [25/11] styles
     - [10/11] edit review comment and comments for published posts
     - [9/11] comments (review and publish) first api then reader app
     - [8/11] whatever [7/11] has on, also start with opencode findings
@@ -61,6 +62,11 @@
 
 
 # takeaways
+- [26/11 - 27/11]:
+    - ids aren't secret so you can pass them to requests in order to check things like ownership of comments
+    - validation errors echoed the typed password back to the client so we had to use withDefaults function from the validationResult import of express-validator and export it back
+- [25/11]:
+    - load comments on the post with the userId and add userId to the /me request to check the ownership of each comment
 - [10/11]: 
     - comments load on post request
     - to select inside include to select specific fields
